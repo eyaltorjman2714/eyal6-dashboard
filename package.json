@@ -1,0 +1,7 @@
+{
+  "name": "eyal6-dashboard",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "npx serve . -l $PORT"
+  }
+}
