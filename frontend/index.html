@@ -532,12 +532,14 @@
 </div>
 
 <script>
-  // Backend URL injected by Railway at build time, fallback to Supabase direct
-  const API_BASE = window.BACKEND_URL || '';
+  const SUPABASE_URL  = 'https://nbkphumtvbfpnxjnatmj.supabase.co';
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ia3BodW10dmJmcG54am5hdG1qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5NTcyMTksImV4cCI6MjA5NjUzMzIxOX0.H7cEO4llLIb-q5ivloV6nB5ArJ_kAiV1SNesRhvhHYg';
 
-  async function query(endpoint) {
-    const res = await fetch(`${API_BASE}/api/${endpoint}`);
-    if (!res.ok) throw new Error(`${endpoint}: ${res.status}`);
+  const sbHeaders = { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` };
+
+  async function query(table, params = '') {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, { headers: sbHeaders });
+    if (!res.ok) throw new Error(`${table}: ${res.status}`);
     return res.json();
   }
 
@@ -693,10 +695,10 @@
   async function init() {
     try {
       const [metrics, sales, products, orders] = await Promise.all([
-        query('metrics'),
-        query('sales'),
-        query('products'),
-        query('orders'),
+        query('metrics',      'order=id'),
+        query('monthly_sales','order=id'),
+        query('top_products', 'order=revenue.desc'),
+        query('recent_orders','order=created_at.desc'),
       ]);
 
       renderKPIs(metrics);
